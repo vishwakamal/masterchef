@@ -1,29 +1,50 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import RecipeCard from '@/components/ui/RecipeCard'
 import { recipes } from '@/data/recipes'
-import { searchRecipes } from '@/lib/utils'
+import { searchRecipes, getTotalTime } from '@/lib/utils'
 import type { Difficulty } from '@/types'
 
 const ALL_DIFFICULTIES: Difficulty[] = ['Beginner', 'Intermediate', 'Advanced']
 const ALL_CUISINES = Array.from(new Set(recipes.map(r => r.cuisine))).sort()
 
+const TIME_FILTERS = [
+  { label: '≤ 30 min', max: 30 },
+  { label: '≤ 1 hour', max: 60 },
+  { label: '≤ 2 hours', max: 120 },
+]
+
+// Collect all unique tags sorted by frequency
+const tagFreq = recipes.flatMap(r => r.tags).reduce<Record<string, number>>((acc, t) => {
+  acc[t] = (acc[t] ?? 0) + 1
+  return acc
+}, {})
+const POPULAR_TAGS = Object.entries(tagFreq)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 16)
+  .map(([t]) => t)
+
 export default function SearchPage() {
   const [query, setQuery] = useState('')
   const [difficulty, setDifficulty] = useState<Difficulty | ''>('')
   const [cuisine, setCuisine] = useState('')
+  const [maxTime, setMaxTime] = useState<number | null>(null)
+  const [activeTag, setActiveTag] = useState('')
 
   const results = useMemo(() => {
     let list = query.trim() ? searchRecipes(recipes, query.trim()) : recipes
     if (difficulty) list = list.filter(r => r.difficulty === difficulty)
     if (cuisine) list = list.filter(r => r.cuisine === cuisine)
+    if (maxTime) list = list.filter(r => getTotalTime(r) <= maxTime)
+    if (activeTag) list = list.filter(r => r.tags.includes(activeTag))
     return list
-  }, [query, difficulty, cuisine])
+  }, [query, difficulty, cuisine, maxTime, activeTag])
 
-  const hasFilters = !!difficulty || !!cuisine
-  const clearFilters = () => { setDifficulty(''); setCuisine('') }
+  const hasFilters = !!difficulty || !!cuisine || !!maxTime || !!activeTag
+  const clearFilters = () => { setDifficulty(''); setCuisine(''); setMaxTime(null); setActiveTag('') }
 
   return (
     <>
@@ -32,7 +53,9 @@ export default function SearchPage() {
         {/* ── Heading ─────────────────────────────────────────────────────── */}
         <div className="mb-10">
           <h1 className="font-display text-5xl font-bold text-zinc-900 mb-3">Find a Recipe</h1>
-          <p className="text-zinc-500 text-lg">Search across {recipes.length} recipes from 12 world cuisines.</p>
+          <p className="text-zinc-500 text-lg">
+            Search across {recipes.length} recipes from 12 world cuisines.
+          </p>
         </div>
 
         {/* ── Search bar ──────────────────────────────────────────────────── */}
@@ -47,7 +70,7 @@ export default function SearchPage() {
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search by name, ingredient, or cuisine..."
+            placeholder="Search by dish, ingredient, or cuisine..."
             className="w-full pl-12 pr-4 py-4 rounded-2xl border border-zinc-200 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-rose-500 text-lg shadow-sm"
             autoFocus
           />
@@ -63,28 +86,43 @@ export default function SearchPage() {
           )}
         </div>
 
-        {/* ── Filters ─────────────────────────────────────────────────────── */}
-        <div className="flex flex-wrap items-center gap-3 mb-8">
-          {/* Difficulty filter */}
-          <div className="flex gap-2">
-            {ALL_DIFFICULTIES.map(d => (
-              <button
-                key={d}
-                onClick={() => setDifficulty(prev => prev === d ? '' : d)}
-                className={`text-sm font-medium px-4 py-2 rounded-full border transition-colors ${
-                  difficulty === d
-                    ? 'bg-zinc-900 border-zinc-900 text-white'
-                    : 'border-zinc-200 text-zinc-600 hover:border-zinc-400'
-                }`}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
+        {/* ── Filters row ─────────────────────────────────────────────────── */}
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          {/* Difficulty */}
+          {ALL_DIFFICULTIES.map(d => (
+            <button
+              key={d}
+              onClick={() => setDifficulty(prev => prev === d ? '' : d)}
+              className={`text-sm font-medium px-4 py-2 rounded-full border transition-colors ${
+                difficulty === d
+                  ? 'bg-zinc-900 border-zinc-900 text-white'
+                  : 'border-zinc-200 text-zinc-600 hover:border-zinc-400'
+              }`}
+            >
+              {d}
+            </button>
+          ))}
 
-          <div className="h-6 w-px bg-zinc-200 hidden sm:block" />
+          <span className="h-5 w-px bg-zinc-200 hidden sm:block" />
 
-          {/* Cuisine filter */}
+          {/* Time */}
+          {TIME_FILTERS.map(({ label, max }) => (
+            <button
+              key={max}
+              onClick={() => setMaxTime(prev => prev === max ? null : max)}
+              className={`text-sm font-medium px-4 py-2 rounded-full border transition-colors ${
+                maxTime === max
+                  ? 'bg-amber-500 border-amber-500 text-white'
+                  : 'border-zinc-200 text-zinc-600 hover:border-zinc-400'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+
+          <span className="h-5 w-px bg-zinc-200 hidden sm:block" />
+
+          {/* Cuisine */}
           <select
             value={cuisine}
             onChange={e => setCuisine(e.target.value)}
@@ -101,16 +139,36 @@ export default function SearchPage() {
               onClick={clearFilters}
               className="text-sm text-rose-600 hover:text-rose-800 font-medium transition-colors"
             >
-              Clear filters
+              Clear all
             </button>
           )}
         </div>
 
-        {/* ── Results ─────────────────────────────────────────────────────── */}
-        <div className="mb-6">
+        {/* ── Tag chips ───────────────────────────────────────────────────── */}
+        <div className="flex flex-wrap gap-2 mb-8">
+          {POPULAR_TAGS.map(tag => (
+            <button
+              key={tag}
+              onClick={() => setActiveTag(prev => prev === tag ? '' : tag)}
+              className={`text-xs font-medium px-3 py-1.5 rounded-full transition-colors ${
+                activeTag === tag
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+              }`}
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+
+        {/* ── Results count ───────────────────────────────────────────────── */}
+        <div className="mb-6 flex items-center justify-between">
           <p className="text-sm text-zinc-500">
-            {results.length} {results.length === 1 ? 'recipe' : 'recipes'}
-            {query && <span> matching "<strong className="text-zinc-700">{query}</strong>"</span>}
+            <span className="font-semibold text-zinc-800">{results.length}</span>{' '}
+            {results.length === 1 ? 'recipe' : 'recipes'}
+            {query && (
+              <span> matching "<strong className="text-zinc-700">{query}</strong>"</span>
+            )}
           </p>
         </div>
 
@@ -124,9 +182,7 @@ export default function SearchPage() {
           <div className="py-24 text-center">
             <p className="text-5xl mb-4">🍽️</p>
             <p className="text-xl font-display font-bold text-zinc-800 mb-2">No recipes found</p>
-            <p className="text-zinc-500">
-              Try a different search term or clear your filters.
-            </p>
+            <p className="text-zinc-500">Try a different search term or clear your filters.</p>
             <button
               onClick={() => { setQuery(''); clearFilters() }}
               className="mt-6 text-sm font-medium text-rose-600 hover:text-rose-800 transition-colors"
@@ -139,9 +195,9 @@ export default function SearchPage() {
 
       <footer className="border-t border-zinc-100 py-10 mt-16">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-500">
-          <span className="font-display font-bold text-zinc-800">
+          <Link href="/" className="font-display font-bold text-zinc-800">
             Master<span className="text-rose-600">Chef</span>
-          </span>
+          </Link>
           <p>12 cuisines · 40+ authentic recipes</p>
         </div>
       </footer>
