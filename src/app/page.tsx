@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Header from '@/components/layout/Header'
 import RecipeCard from '@/components/ui/RecipeCard'
 import CuisineCard from '@/components/ui/CuisineCard'
+import RandomRecipeButton from '@/components/home/RandomRecipeButton'
 import { cuisines } from '@/data/cuisines'
 import { recipes } from '@/data/recipes'
 import { getRecipesByCuisine } from '@/lib/utils'
@@ -52,12 +53,7 @@ export default function HomePage() {
                 </svg>
                 Find a recipe
               </Link>
-              <a
-                href="#cuisines"
-                className="inline-flex items-center gap-2 border border-white/30 hover:border-white/70 text-white font-medium px-8 py-3.5 rounded-full transition-colors"
-              >
-                Browse cuisines
-              </a>
+              <RandomRecipeButton />
             </div>
           </div>
         </section>

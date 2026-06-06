@@ -3,10 +3,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import CookingMode from '@/components/recipe/CookingMode'
+import ServingAdjuster from '@/components/recipe/ServingAdjuster'
 import HeartButton from '@/components/ui/HeartButton'
+import RecipeCard from '@/components/ui/RecipeCard'
 import { recipes } from '@/data/recipes'
 import { cuisines } from '@/data/cuisines'
-import { formatTime, getTotalTime, getDifficultyColor, getCuisineBySlug } from '@/lib/utils'
+import { formatTime, getTotalTime, getDifficultyColor, getCuisineBySlug, getRecipesByCuisine } from '@/lib/utils'
 
 export function generateStaticParams() {
   return recipes.map(r => ({ slug: r.slug }))
@@ -28,6 +30,9 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
   if (!recipe) notFound()
 
   const cuisine = getCuisineBySlug(cuisines, recipe.cuisineSlug)
+  const related = getRecipesByCuisine(recipes, recipe.cuisineSlug)
+    .filter(r => r.id !== recipe.id)
+    .slice(0, 3)
 
   return (
     <>
@@ -110,25 +115,10 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
               <p className="text-sm text-zinc-600 leading-relaxed">{recipe.originStory}</p>
             </div>
 
-            {/* Ingredients */}
+            {/* Ingredients — interactive serving adjuster */}
             <div>
-              <h3 className="font-display font-bold text-xl text-zinc-900 mb-4">
-                Ingredients
-                <span className="ml-2 text-sm font-normal text-zinc-400 font-sans">(serves {recipe.servings})</span>
-              </h3>
-              <ul className="space-y-3">
-                {recipe.ingredients.map((ing, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm">
-                    <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-rose-400 mt-2" />
-                    <span className="text-zinc-800">
-                      {ing.amount && <strong>{ing.amount} </strong>}
-                      {ing.unit && <span>{ing.unit} </span>}
-                      <span>{ing.item}</span>
-                      {ing.notes && <span className="text-zinc-400 italic"> — {ing.notes}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <h3 className="font-display font-bold text-xl text-zinc-900 mb-4">Ingredients</h3>
+              <ServingAdjuster recipe={recipe} />
             </div>
 
             {/* Tags */}
@@ -186,21 +176,33 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
           </div>
         </div>
 
-        {/* ── More from this cuisine ────────────────────────────────────────── */}
-        {cuisine && (
-          <div className="border-t border-zinc-100 py-10">
-            <div className="max-w-4xl mx-auto px-6 text-center">
-              <Link
-                href={`/cuisine/${cuisine.slug}`}
-                className="inline-flex items-center gap-2 font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
-              >
-                More {cuisine.name} recipes
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
+        {/* ── Related Recipes ───────────────────────────────────────────────── */}
+        {related.length > 0 && (
+          <section className="border-t border-zinc-100 py-16">
+            <div className="max-w-4xl mx-auto px-6">
+              <div className="flex items-end justify-between mb-8">
+                <div>
+                  <p className="text-rose-600 text-xs font-semibold uppercase tracking-widest mb-1">
+                    {recipe.cuisine} cuisine
+                  </p>
+                  <h2 className="font-display text-3xl font-bold text-zinc-900">More to cook</h2>
+                </div>
+                {cuisine && (
+                  <Link
+                    href={`/cuisine/${cuisine.slug}`}
+                    className="text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors hidden sm:block"
+                  >
+                    View all {cuisine.name} →
+                  </Link>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {related.map(r => (
+                  <RecipeCard key={r.id} recipe={r} compact />
+                ))}
+              </div>
             </div>
-          </div>
+          </section>
         )}
       </main>
 
