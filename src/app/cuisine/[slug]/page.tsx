@@ -94,7 +94,7 @@ export default async function CuisinePage({ params }: { params: Promise<{ slug: 
           <Link href="/" className="font-display font-bold text-zinc-800">
             Master<span className="text-rose-600">Chef</span>
           </Link>
-          <p>8 cuisines · 16 authentic recipes</p>
+          <p>12 cuisines · 40+ authentic recipes</p>
         </div>
       </footer>
     </>

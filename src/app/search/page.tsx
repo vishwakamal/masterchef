@@ -32,7 +32,7 @@ export default function SearchPage() {
         {/* ── Heading ─────────────────────────────────────────────────────── */}
         <div className="mb-10">
           <h1 className="font-display text-5xl font-bold text-zinc-900 mb-3">Find a Recipe</h1>
-          <p className="text-zinc-500 text-lg">Search across {recipes.length} recipes from 8 world cuisines.</p>
+          <p className="text-zinc-500 text-lg">Search across {recipes.length} recipes from 12 world cuisines.</p>
         </div>
 
         {/* ── Search bar ──────────────────────────────────────────────────── */}
@@ -142,7 +142,7 @@ export default function SearchPage() {
           <span className="font-display font-bold text-zinc-800">
             Master<span className="text-rose-600">Chef</span>
           </span>
-          <p>8 cuisines · 16 authentic recipes</p>
+          <p>12 cuisines · 40+ authentic recipes</p>
         </div>
       </footer>
     </>

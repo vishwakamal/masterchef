@@ -32,15 +32,15 @@ export default function HomePage() {
           </div>
           <div className="relative max-w-6xl mx-auto px-6 py-32 md:py-44">
             <p className="text-rose-400 text-sm font-semibold uppercase tracking-widest mb-4">
-              8 Cuisines · 16 Recipes
+              12 Cuisines · 40+ Recipes
             </p>
             <h1 className="font-display text-5xl md:text-7xl font-bold leading-tight tracking-tight max-w-3xl">
               The world tastes<br />
               <span className="text-rose-400">extraordinary</span>.
             </h1>
             <p className="mt-6 text-lg text-zinc-300 max-w-xl leading-relaxed">
-              Explore authentic recipes and culinary stories from Japan to Georgia,
-              Ethiopia to Peru — with the techniques that actually matter.
+              Explore authentic recipes and culinary stories from Japan to Korea,
+              Ethiopia to Peru, Lebanon to Spain — with the techniques that actually matter.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
@@ -120,7 +120,7 @@ export default function HomePage() {
           <span className="font-display font-bold text-zinc-800">
             Master<span className="text-rose-600">Chef</span>
           </span>
-          <p>8 cuisines · 16 authentic recipes · built with Next.js</p>
+          <p>12 cuisines · 40+ authentic recipes · built with Next.js</p>
         </div>
       </footer>
     </>
