@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import CookingMode from '@/components/recipe/CookingMode'
+import HeartButton from '@/components/ui/HeartButton'
 import { recipes } from '@/data/recipes'
 import { cuisines } from '@/data/cuisines'
 import { formatTime, getTotalTime, getDifficultyColor, getCuisineBySlug } from '@/lib/utils'
@@ -56,6 +57,10 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
             <h1 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">
               {recipe.name}
             </h1>
+          </div>
+          {/* Heart button in hero */}
+          <div className="absolute top-6 right-6">
+            <HeartButton recipeId={recipe.id} className="w-11 h-11" />
           </div>
         </section>
 

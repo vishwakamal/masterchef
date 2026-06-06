@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Recipe } from '@/types'
 import { formatTime, getTotalTime, getDifficultyColor } from '@/lib/utils'
+import HeartButton from './HeartButton'
 
 interface RecipeCardProps {
   recipe: Recipe
@@ -22,10 +23,13 @@ export default function RecipeCard({ recipe, compact = false }: RecipeCardProps)
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
           <span
-            className={`absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full border ${getDifficultyColor(recipe.difficulty)}`}
+            className={`absolute top-3 left-3 text-xs font-semibold px-2.5 py-1 rounded-full border ${getDifficultyColor(recipe.difficulty)}`}
           >
             {recipe.difficulty}
           </span>
+          <div className="absolute top-3 right-3">
+            <HeartButton recipeId={recipe.id} />
+          </div>
         </div>
         <div className="p-4">
           <p className="text-xs font-medium text-rose-600 uppercase tracking-wider mb-1">{recipe.cuisine}</p>
